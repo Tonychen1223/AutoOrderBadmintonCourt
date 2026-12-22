@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <title>v0.2.3 定時開啟網頁(可取消)</title>
+  <title>v0.2.5 定時開啟網頁(可取消)</title>
   <script>
     let targetWindow = null;
     let timer = null;
@@ -104,13 +104,13 @@
     function generateString() {
       const cvenue = document.getElementById("venue").value;
       const ctime = document.getElementById("court_time").value;
-      //const ctime2 = document.getElementById("court_time").value;
+      const ctime2 = document.getElementById("court_time2").value;
       const cdate = document.getElementById("order_date").value;
       
       const formattedDate = cdate.replace(/-/g, "/");       // "2025/06/04"
       const cresult = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime}&PT=1&D=${formattedDate}`;
-      const cresult2 = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime+1}&PT=1&D=${formattedDate}`;
-      const cresultlk = `<a href=`+`https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime2}&PT=1&D=${formattedDate}`+`>OK</a>`;
+      const cresult2 = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime2}&PT=1&D=${formattedDate}`;
+      const cresultlk = `<a href=`+`https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime}&PT=1&D=${formattedDate}`+`>OK</a>`;
       //const cresultlk2 = `<a href=`+`https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime}&PT=1&D=${formattedDate}`+`>OK</a>`;
       const cresultlktemp = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&PT=1`;
       // 自動複製字串到記憶體中    
@@ -197,6 +197,27 @@
 
   <label for="court_time">時間：</label>
   <select id="court_time">
+    <option value="19">19點</option>
+    <option value="06">06點</option>
+    <option value="07">07點</option>
+    <option value="08">08點</option>
+    <option value="09">09點</option>
+    <option value="10">10點</option>
+    <option value="11">11點</option>
+    <option value="12">12點</option>
+    <option value="13">13點</option>
+    <option value="14">14點</option>
+    <option value="15">15點</option>
+    <option value="16">16點</option>
+    <option value="17">17點</option>
+    <option value="18">18點</option>
+    <option value="19">19點</option>
+    <option value="20">20點</option>
+    <option value="21">21點</option>
+  </select>
+
+  <label for="court_time2">時間2：</label>
+  <select id="court_time2">
     <option value="19">19點</option>
     <option value="06">06點</option>
     <option value="07">07點</option>
