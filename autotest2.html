@@ -124,20 +124,18 @@
       document.getElementById("result").textContent = `預設字串：${cresultlk}`;
       //
       document.getElementById("urltag").textContent = `${cresultlk}`;
+      document.getElementById("urltag2").textContent = `${cresultlk2}`;
 
-      // 1. 建立一個新的 <a> 元素
-            const newLink = document.createElement('a');
-            
-            // 2. 設定連結的屬性
-            newLink.href = cresultlktemp;
-            newLink.textContent = "手動訂位連結";
-            newLink.target = "_blank"; // 在新分頁開啟
-            
-            // 3. 找到要存放連結的容器
-            const container = document.getElementById('result');
-            
-            // 4. 將連結加入到頁面中
-            container.appendChild(newLink);
+        // 1. 建立一個新的 <a> 元素
+        const newLink = document.createElement('a');
+        // 2. 設定連結的屬性
+        newLink.href = cresultlktemp;
+        newLink.textContent = "手動訂位連結";
+        newLink.target = "_blank"; // 在新分頁開啟
+        // 3. 找到要存放連結的容器
+        const container = document.getElementById('result');
+        // 4. 將連結加入到頁面中
+        container.appendChild(newLink);
 
       
     }
@@ -263,9 +261,9 @@
   <input type="text" id="time" placeholder="例如：14:30:25"><br><br>
 
   <label for="url">網址字串：</label>
-  <input type="url" id="url" size="130" placeholder="https://example.com"><lable id="urltab"><br><br>
+  <input type="url" id="url" size="130" placeholder="https://example.com"><lable id="urltag"><br><br>
   <label for="url2">網址字串：</label>
-  <input type="url" id="url2" size="130" placeholder="https://example.com"><lable id="url2tab"><br><br>
+  <input type="url" id="url2" size="130" placeholder="https://example.com"><lable id="url2tag"><br><br>
 
   <button onclick="authorizeAndStartTimer()">授權並開始等待</button>
   <button id="cancelBtn" onclick="cancelTimer()" disabled>取消定時開啟</button>
