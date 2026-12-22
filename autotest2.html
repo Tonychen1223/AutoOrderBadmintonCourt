@@ -104,11 +104,14 @@
     function generateString() {
       const cvenue = document.getElementById("venue").value;
       const ctime = document.getElementById("court_time").value;
+      const ctime2 = document.getElementById("court_time").value+1;
       const cdate = document.getElementById("order_date").value;
       
       const formattedDate = cdate.replace(/-/g, "/");       // "2025/06/04"
       const cresult = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime}&PT=1&D=${formattedDate}`;
-      const cresultlk = `<a href=`+`https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime}&PT=1&D=${formattedDate}`+`>OK</a>`;
+      const cresult2 = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime2}&PT=1&D=${formattedDate}`;
+      const cresultlk = `<a href=`+`https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime2}&PT=1&D=${formattedDate}`+`>OK</a>`;
+      //const cresultlk2 = `<a href=`+`https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime}&PT=1&D=${formattedDate}`+`>OK</a>`;
       const cresultlktemp = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&PT=1`;
       // 自動複製字串到記憶體中    
       // navigator.clipboard.writeText(cresult);
@@ -116,6 +119,7 @@
       //
       
       document.getElementById("url").value = `${cresult}`;
+      document.getElementById("url2").value = `${cresult}`;
       document.getElementById("result").textContent = `預設字串：${cresultlk}`; 
 
       // 1. 建立一個新的 <a> 元素
