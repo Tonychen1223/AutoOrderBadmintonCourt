@@ -112,7 +112,7 @@
       const cresult = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime}&PT=1&D=${formattedDate}`;
       const cresult2 = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue2}&QTime=${ctime2}&PT=1&D=${formattedDate}`;
       const cresultlk = `<a href=`+`https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime}&PT=1&D=${formattedDate}`+`>OK</a>`;
-      //const cresultlk2 = `<a href=`+`https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime}&PT=1&D=${formattedDate}`+`>OK</a>`;
+      const cresultlk2 = `<a href=`+`https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue2}&QTime=${ctime2}&PT=1&D=${formattedDate}`+`>OK</a>`;
       const cresultlktemp = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&PT=1`;
       // 自動複製字串到記憶體中    
       // navigator.clipboard.writeText(cresult);
@@ -121,7 +121,9 @@
       
       document.getElementById("url").value = `${cresult}`;
       document.getElementById("url2").value = `${cresult2}`;
-      document.getElementById("result").textContent = `預設字串：${cresultlk}`; 
+      document.getElementById("result").textContent = `預設字串：${cresultlk}`;
+      //
+      document.getElementById("urltag").textContent = `${cresultlk}`;
 
       // 1. 建立一個新的 <a> 元素
             const newLink = document.createElement('a');
@@ -261,8 +263,9 @@
   <input type="text" id="time" placeholder="例如：14:30:25"><br><br>
 
   <label for="url">網址字串：</label>
-  <input type="url" id="url" size="130" placeholder="https://example.com"><br><br>
-  <input type="url" id="url2" size="130" placeholder="https://example.com"><br><br>
+  <input type="url" id="url" size="130" placeholder="https://example.com"><lable id="urltab"><br><br>
+  <label for="url2">網址字串：</label>
+  <input type="url" id="url2" size="130" placeholder="https://example.com"><lable id="url2tab"><br><br>
 
   <button onclick="authorizeAndStartTimer()">授權並開始等待</button>
   <button id="cancelBtn" onclick="cancelTimer()" disabled>取消定時開啟</button>
