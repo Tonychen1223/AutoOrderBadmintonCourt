@@ -103,13 +103,14 @@
     
     function generateString() {
       const cvenue = document.getElementById("venue").value;
+      const cvenue2 = document.getElementById("venue2").value;
       const ctime = document.getElementById("court_time").value;
       const ctime2 = document.getElementById("court_time2").value;
       const cdate = document.getElementById("order_date").value;
       
       const formattedDate = cdate.replace(/-/g, "/");       // "2025/06/04"
       const cresult = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime}&PT=1&D=${formattedDate}`;
-      const cresult2 = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime2}&PT=1&D=${formattedDate}`;
+      const cresult2 = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue2}&QTime=${ctime2}&PT=1&D=${formattedDate}`;
       const cresultlk = `<a href=`+`https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime}&PT=1&D=${formattedDate}`+`>OK</a>`;
       //const cresultlk2 = `<a href=`+`https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&StepFlag=25&QPid=${cvenue}&QTime=${ctime}&PT=1&D=${formattedDate}`+`>OK</a>`;
       const cresultlktemp = `https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&PT=1`;
@@ -216,6 +217,14 @@
     <option value="21">21點</option>
   </select>
 
+  <label for="venue2">場地：</label>
+  <select id="venue2">
+    <option value="1154">C場</option>    
+    <option value="1152">A場</option>
+    <option value="1153">B場</option>
+    <option value="1154">C場</option>
+  </select>
+  
   <label for="court_time2">時間2：</label>
   <select id="court_time2">
     <option value="19">19點</option>
