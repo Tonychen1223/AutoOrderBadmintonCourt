@@ -51,6 +51,7 @@
       const date = document.getElementById("date").value;
       const time = document.getElementById("time").value;
       const url = document.getElementById("url").value;
+      const url2 = document.getElementById("url2").value;  //
 
       if (!date || !time || !url) {
         alert("請輸入完整的日期、時間（含秒）與網址！");
@@ -80,6 +81,7 @@
         const now = new Date();
         if (now >= targetDateTime) {
           targetWindow.location.href = url;
+          targetWindow.location.href = url2;  //
           clearInterval(timer);
           timer = null;
           document.getElementById("status").textContent = "新網頁已開啟。";
