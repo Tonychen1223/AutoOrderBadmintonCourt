@@ -172,7 +172,7 @@
     if (dateSelect.value !== d.value) {
       dateSelect.value = d.value;
       dateSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      await sleep(1500);
+      await sleep(5000);
     }
     const periods = getPeriods();
     if (!periods.length) {
@@ -181,7 +181,7 @@
     }
     for (const p of periods) {
       p.click();
-      await sleep(1200);
+      await sleep(5000);
       rows.push(...readRows(d.label, (p.innerText || p.value || '').replace(/\\s+/g, ' ').trim()));
     }
   }
