@@ -2,9 +2,10 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <title>v0.2.5 定時開啟網頁(可取消)</title>
+  <title>v0.2.8 定時開啟網頁(可取消)</title>
   <script>
     let targetWindow = null;
+    let targetWindow2 = null;
     let timer = null;
     
     //
@@ -74,6 +75,14 @@
         return;
       }
 
+      targetWindow2 = window.open("", "_blank");
+      targetWindow2.document.write("<p>祈禱'等待中'</p>");
+      targetWindow2.focus();
+      if (!targetWindow) {
+        alert("瀏覽器阻擋了新視窗，請允許彈出視窗後再試一次。");
+        return;
+      }
+
       document.getElementById("status").textContent = `已授權，等待開啟：${targetDateTime.toLocaleString()}`;
       document.getElementById("cancelBtn").disabled = false;
 
@@ -81,7 +90,7 @@
         const now = new Date();
         if (now >= targetDateTime) {
           targetWindow.location.href = url;
-          targetWindow.location.href = url2;  //
+          targetWindow2.location.href = url2;  //
           clearInterval(timer);
           timer = null;
           document.getElementById("status").textContent = "新網頁已開啟。";
