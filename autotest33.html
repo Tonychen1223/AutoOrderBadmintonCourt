@@ -250,10 +250,12 @@
 <body>
 
 <div class="slot-card">
+    
+    <h3>1. 選擇場地與時間</h3>     
+    <label for="order_date">日期：</label>
+    <input type="date" id="order_date">    
+    
     <div class="row-group">
-        <h3>1. 選擇場地與時間</h3>    
-        <label for="order_date">日期：</label>
-        <input type="date" id="order_date">    
         <label for="venue">場地：</label>
         <select id="venue">
             <option value="1154">C場</option>
@@ -282,7 +284,8 @@
             <option value="20">20點</option>
             <option value="21">21點</option>
         </select>
-    
+    </div>
+    <div class="row-group">
         <label for="venue2">場地2：</label>
         <select id="venue2">
             <option value="1154">C場</option>
@@ -311,8 +314,10 @@
             <option value="20">20點</option>
             <option value="21">21點</option>
         </select>   
+    </div>
 
     <p><button type="button" onclick="generateString()">產生預訂字串</button></p>
+</div>
     <!--
     <p id="result">預設字串：尚未產生 <a href="https://resortbooking.metro.taipei/MT02.aspx?module=net_booking&files=booking_place&PT=1" target="_blank" rel="noopener noreferrer">手動訂位連結</a></p>
     -->
@@ -321,22 +326,17 @@
         <a id="linkSlot1" class="link-btn" href="about:blank" target="_blank" rel="noopener noreferrer">開啟時段 1 分頁</a>
         <a id="linkSlot2" class="link-btn" href="about:blank" target="_blank" rel="noopener noreferrer">開啟時段 2 分頁</a>
     </div>-->
-    </div>
-    <div class="slot-card">
-    <h3 style="color: red;">2. 定時開啟網頁（各自獨立授權）</h3>
-
     
-        <label for="date">(定時)日期：</label>
-        <input type="date" id="date">
+<div class="slot-card">
+    <h3 style="color: red;">2. 定時開啟網頁（各自獨立授權）</h3>    
+    <label for="date">(定時)日期：</label>
+    <input type="date" id="date">    
+    <label for="time">(定時)時間（格式 HH:MM:SS）：</label>
+    <input type="text" id="time" placeholder="例如：14:30:25">
+</div>
+  <!--<div class="slot-card-->
     
-
-    
-        <label for="time">(定時)時間（格式 HH:MM:SS）：</label>
-        <input type="text" id="time" placeholder="例如：14:30:25">
-    </div>
-</div>  <!--<div class="slot-card-->
-    
-    <div class="slot-card">
+<div class="slot-card">
         <div class="row-group">
             <label for="url">網址字串 1：</label>
             <input type="url" id="url" placeholder="https://example.com">
@@ -344,9 +344,9 @@
         <button type="button" onclick="authorizeSlot(1)">授權並等待（時段 1）</button>
         <button type="button" id="cancelBtn1" onclick="cancelSlot(1)" disabled>取消（時段 1）</button>
         <p id="status1">XX 時段 1 尚未授權 XX</p>
-    </div>
+</div>
 
-    <div class="slot-card">
+<div class="slot-card">
         <div class="row-group">
             <label for="url2">網址字串 2：</label>
             <input type="url" id="url2" placeholder="https://example.com">
@@ -354,9 +354,9 @@
         <button type="button" onclick="authorizeSlot(2)">授權並等待（時段 2）</button>
         <button type="button" id="cancelBtn2" onclick="cancelSlot(2)" disabled>取消（時段 2）</button>
         <p id="status2">XX 時段 2 尚未授權 XX</p>
-    </div>
+</div>
 
-    <div class="slot-card">
+<div class="slot-card">
         <div class="row-group">
             <label>====== 說明 ======</label>
             <p style="color: red;">目前定時自動預訂官網可能會擋，此為測試版本</p>
@@ -368,7 +368,7 @@
               <p>4. Safari 阻擋彈窗，可直接點「開啟時段 1 / 2 分頁」作為備援</p>
             -->
         </div>        
-    </div>    
+</div>    
     
 </body>
 </html>
