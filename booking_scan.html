@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>北捷場地空檔檢視器（HTML）</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 1.4rem; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    textarea, input, select {
+      width: 100%;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+    }
+    textarea { min-height: 150px; resize: vertical; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    button {
+      background: var(--accent);
+      color: #062033;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .status { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>北捷場地空檔檢視器</h1>
+    <div class="sub">
+      預設以 <code>2026/12/24</code>～<code>2026/12/30</code> 的非額滿日為例。先複製左側 Console 腳本到預約頁執行，再把 JSON 貼回右側解析與篩選。
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <strong>1. 貼到預約頁 Console 的擷取腳本</strong>
+        <textarea id="collectorCode" readonly></textarea>
+        <div class="row">
+          <button id="copyBtn" type="button">複製 Console 腳本</button>
+          <span id="copyStatus" class="status"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>2. 貼入擷取結果（JSON 陣列）</strong>
+        <textarea id="jsonInput" placeholder='[{"date":"2026/12/28(一)","period":"晚上 (18:00~22:00)","time":"19:00~20:00","court":"羽球A","fee":"0","status":"可預約"}]'></textarea>
+        <div class="row">
+          <button id="parseBtn" type="button">解析並顯示</button>
+          <button id="sampleBtn" class="secondary" type="button">載入範例資料</button>
+          <button id="csvBtn" class="secondary" type="button">匯出 CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 14px;">
+      <strong>3. 篩選空檔</strong>
+      <div class="filters">
+        <select id="filterDate"><option value="">全部日期</option></select>
+        <select id="filterPeriod"><option value="">全部時段區間</option></select>
+        <input id="filterCourt" type="text" placeholder="搜尋場地（如：羽球A、19:00）" />
+      </div>
+      <div id="summary" class="status">尚未載入資料</div>
+      <table>
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>時段區間</th>
+            <th>時間</th>
+            <th>場地</th>
+            <th>場租</th>
+            <th>狀態</th>
+          </tr>
+        </thead>
+        <tbody id="resultBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const collectorScript = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const dateSelect = Array.from(document.querySelectorAll('select')).find((s) =>
+    Array.from(s.options).some((o) => /\\d{4}\\/\\d{2}\\/\\d{2}/.test(o.textContent))
+  );
+  if (!dateSelect) return console.warn('找不到日期下拉選單');
+
+  const dates = Array.from(dateSelect.options)
+    .filter((o) => !/額滿/.test(o.textContent))
+    .map((o) => ({ value: o.value, label: o.textContent.trim() }));
+
+  const getPeriods = () =>
+    Array.from(document.querySelectorAll('a, button, td, div, span, input'))
+      .filter((el) => /^(早上|中午|下午|晚上)\\s*\\(\\d{2}:\\d{2}~\\d{2}:\\d{2}\\)$/.test((el.innerText || el.value || '').replace(/\\s+/g, ' ').trim()))
+      .filter((el, _, arr) => !arr.some((other) => other !== el && el.contains(other)));
+
+  const readRows = (date, period) => {
+    let curTime = '';
+    const out = [];
+    for (const tr of document.querySelectorAll('table tr')) {
+      const cells = Array.from(tr.querySelectorAll('td, th'));
+      if (cells.length < 3) continue;
+      const texts = cells.map((c) => c.innerText.replace(/\\s+/g, ' ').trim());
+      if (/^\\d{2}:\\d{2}~\\d{2}:\\d{2}$/.test(texts[0])) curTime = texts[0];
+      const court = texts.find((t) => /羽球|桌球|場地/.test(t)) || '';
+      const op = cells[cells.length - 1];
+      const imgs = Array.from(op.querySelectorAll('img')).map((i) => (i.alt || i.title || i.src || '')).join(' ');
+      const status = ((op.innerText || '') + ' ' + imgs).trim();
+      const booked = /已被預約|額滿|已預約|disabled/i.test(status);
+      const action = Boolean(op.querySelector('a, input[type="image"], input[type="button"], button'));
+      if (court && !booked && (action || /預約|可借|空場/.test(status))) {
+        out.push({ date, period, time: curTime, court, fee: texts[2] || '0', status: status || '可預約' });
+      }
+    }
+    return out;
+  };
+
+  const orig = dateSelect.value;
+  const rows = [];
+  for (const d of dates) {
+    if (dateSelect.value !== d.value) {
+      dateSelect.value = d.value;
+      dateSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      await sleep(1500);
+    }
+    const periods = getPeriods();
+    if (!periods.length) {
+      rows.push(...readRows(d.label, '目前時段'));
+      continue;
+    }
+    for (const p of periods) {
+      p.click();
+      await sleep(1200);
+      rows.push(...readRows(d.label, (p.innerText || p.value || '').replace(/\\s+/g, ' ').trim()));
+    }
+  }
+  if (dateSelect.value !== orig) {
+    dateSelect.value = orig;
+    dateSelect.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  copy(JSON.stringify(rows, null, 2));
+  console.log('已複製 JSON 到剪貼簿，共 ' + rows.length + ' 筆');
+})();`;
+
+    const sampleData = [
+      { date: '2026/12/28(一)', period: '晚上 (18:00~22:00)', time: '19:00~20:00', court: '羽球A', fee: '0', status: '可預約' },
+      { date: '2026/12/29(二)', period: '下午 (15:00~18:00)', time: '16:00~17:00', court: '羽球C', fee: '0', status: '可預約' }
+    ];
+
+    let currentRows = [];
+    const codeEl = document.getElementById('collectorCode');
+    const jsonEl = document.getElementById('jsonInput');
+    const bodyEl = document.getElementById('resultBody');
+    const summaryEl = document.getElementById('summary');
+    const filterDateEl = document.getElementById('filterDate');
+    const filterPeriodEl = document.getElementById('filterPeriod');
+    const filterCourtEl = document.getElementById('filterCourt');
+
+    codeEl.value = collectorScript;
+
+    function rebuildFilters(rows) {
+      const dates = [...new Set(rows.map((r) => r.date).filter(Boolean))];
+      const periods = [...new Set(rows.map((r) => r.period).filter(Boolean))];
+      filterDateEl.innerHTML = '<option value="">全部日期</option>' + dates.map((d) => `<option>${d}</option>`).join('');
+      filterPeriodEl.innerHTML = '<option value="">全部時段區間</option>' + periods.map((p) => `<option>${p}</option>`).join('');
+    }
+
+    function render() {
+      const dVal = filterDateEl.value;
+      const pVal = filterPeriodEl.value;
+      const qVal = filterCourtEl.value.trim().toLowerCase();
+
+      const filtered = currentRows.filter((r) => {
+        if (dVal && r.date !== dVal) return false;
+        if (pVal && r.period !== pVal) return false;
+        if (qVal && !`${r.time || ''} ${r.court || ''} ${r.status || ''}`.toLowerCase().includes(qVal)) return false;
+        return true;
+      });
+
+      bodyEl.innerHTML = filtered.map((r) => `
+        <tr>
+          <td>${r.date || ''}</td>
+          <td>${r.period || ''}</td>
+          <td>${r.time || ''}</td>
+          <td>${r.court || ''}</td>
+          <td>${r.fee ?? ''}</td>
+          <td><span class="pill">${r.status || '可預約'}</span></td>
+        </tr>
+      `).join('');
+
+      summaryEl.textContent = `顯示 ${filtered.length} / ${currentRows.length} 筆可預約紀錄`;
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(collectorScript);
+      document.getElementById('copyStatus').textContent = '已複製，請到預約頁 Console 貼上執行';
+    });
+
+    document.getElementById('parseBtn').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(jsonEl.value);
+        if (!Array.isArray(parsed)) throw new Error('資料必須是陣列');
+        currentRows = parsed;
+        rebuildFilters(currentRows);
+        render();
+      } catch (err) {
+        summaryEl.textContent = `解析失敗：${err.message}`;
+      }
+    });
+
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      jsonEl.value = JSON.stringify(sampleData, null, 2);
+      currentRows = sampleData;
+      rebuildFilters(currentRows);
+      render();
+    });
+
+    document.getElementById('csvBtn').addEventListener('click', () => {
+      if (!currentRows.length) return;
+      const headers = ['date', 'period', 'time', 'court', 'fee', 'status'];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [headers.join(','), ...currentRows.map((r) => headers.map((h) => esc(r[h])).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'metro_booking_slots.csv';
+      a.click();
+    });
+
+    filterDateEl.addEventListener('change', render);
+    filterPeriodEl.addEventListener('change', render);
+    filterCourtEl.addEventListener('input', render);
+  </script>
+</body>
+</html>
