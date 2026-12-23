@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <title>v0.2.8 定時開啟網頁(可取消)</title>
+  <title>v0.2.9 定時開啟網頁(可取消)</title>
   <script>
     let targetWindow = null;
     let targetWindow2 = null;
@@ -67,21 +67,25 @@
         return;
       }
 
-      targetWindow = window.open("", "_blank");
-      targetWindow.document.write("<p>祈禱'等待中'</p>");
-      targetWindow.focus();
-      if (!targetWindow) {
-        alert("瀏覽器阻擋了新視窗，請允許彈出視窗後再試一次。");
+      // 開啟第一個視窗，並立即檢查是否被阻擋
+    targetWindow = window.open("", "_blank");
+    if (!targetWindow) {
+        alert("瀏覽器阻擋了第一個新視窗，請允許彈出視窗後再試一次。");
         return;
-      }
+    }
+    targetWindow.document.write("<p>祈禱'等待中' (時段1)</p>");
+    targetWindow.focus();
 
-      targetWindow2 = window.open("", "_blank");
-      targetWindow2.document.write("<p>祈禱'等待中'</p>");
-      targetWindow2.focus();
-      if (!targetWindow) {
-        alert("瀏覽器阻擋了新視窗，請允許彈出視窗後再試一次。");
-        return;
-      }
+    // 如果有填寫第二個網址，才開啟第二個視窗並檢查 targetWindow2
+    if (url2) {
+        targetWindow2 = window.open("", "_blank");
+        if (!targetWindow2) {
+            alert("瀏覽器阻擋了第二個新視窗，請允許彈出視窗後再試一次。");
+            return;
+        }
+        targetWindow2.document.write("<p>祈禱'等待中' (時段2)</p>");
+        targetWindow2.focus();
+    }
 
       document.getElementById("status").textContent = `已授權，等待開啟：${targetDateTime.toLocaleString()}`;
       document.getElementById("cancelBtn").disabled = false;
@@ -89,12 +93,16 @@
       timer = setInterval(() => {
         const now = new Date();
         if (now >= targetDateTime) {
-          targetWindow.location.href = url;
-          targetWindow2.location.href = url2;  //
-          clearInterval(timer);
-          timer = null;
-          document.getElementById("status").textContent = "新網頁已開啟。";
-          document.getElementById("cancelBtn").disabled = true;
+            if (targetWindow && !targetWindow.closed) {
+                targetWindow.location.href = url;
+            }
+            if (url2 && targetWindow2 && !targetWindow2.closed) {
+                targetWindow2.location.href = url2;
+            }
+            clearInterval(timer);
+            timer = null;
+            document.getElementById("status").textContent = "新網頁已開啟。";
+            document.getElementById("cancelBtn").disabled = true;
         }
       }, 500);
     }
@@ -106,8 +114,12 @@
       }
       if (targetWindow && !targetWindow.closed) {
         targetWindow.close();
-      }
-      targetWindow = null;
+    }
+    if (targetWindow2 && !targetWindow2.closed) {
+        targetWindow2.close();
+    }
+    targetWindow = null;
+    targetWindow2 = null;
       document.getElementById("status").textContent = "已取消定時開啟。";
       document.getElementById("cancelBtn").disabled = true;
     }    
