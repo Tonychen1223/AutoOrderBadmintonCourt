@@ -250,14 +250,10 @@
 <body>
 
 <div class="slot-card">
-    <h3>1. 選擇場地與時間</h3>
-
     <div class="row-group">
+        <h3>1. 選擇場地與時間</h3>    
         <label for="order_date">日期：</label>
-        <input type="date" id="order_date">
-    </div>
-
-    <div class="row-group">
+        <input type="date" id="order_date">    
         <label for="venue">場地：</label>
         <select id="venue">
             <option value="1154">C場</option>
@@ -286,9 +282,7 @@
             <option value="20">20點</option>
             <option value="21">21點</option>
         </select>
-    </div>
-
-    <div class="row-group">
+    
         <label for="venue2">場地2：</label>
         <select id="venue2">
             <option value="1154">C場</option>
@@ -316,8 +310,7 @@
             <option value="19">19點</option>
             <option value="20">20點</option>
             <option value="21">21點</option>
-        </select>
-    </div>
+        </select>   
 
     <p><button type="button" onclick="generateString()">產生預訂字串</button></p>
     <!--
@@ -331,12 +324,12 @@
 
     <h3 style="color: red;">2. 定時開啟網頁（各自獨立授權）</h3>
 
-    <div class="row-group">
+    
         <label for="date">(定時)日期：</label>
         <input type="date" id="date">
-    </div>
+    
 
-    <div class="row-group">
+    
         <label for="time">(定時)時間（格式 HH:MM:SS）：</label>
         <input type="text" id="time" placeholder="例如：14:30:25">
     </div>
