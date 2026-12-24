@@ -251,12 +251,9 @@
 
             document.getElementById("url").value = cresult;
             document.getElementById("url2").value = cresult2;
-
             document.getElementById("linkSlot1").href = cresult;
             document.getElementById("linkSlot2").href = cresult2;
-
-            document.getElementById("gstring1").textContent = "網址字串 1：OKOK";
-
+            
             const container = document.getElementById("result");
             container.textContent = `預設字串：${cresult} `;
 
@@ -360,7 +357,7 @@
   <!--<div class="slot-card-->
     
 <div class="slot-card">        
-    <label for="url" id="gstring1">網址字串 1：</label>
+    <label for="url">網址字串 1：</label>
     <input type="url" id="url" placeholder="https://example.com">        
     <button type="button" onclick="authorizeSlot(1)">授權並等待（時段 1）</button>
     <button type="button" id="cancelBtn1" onclick="cancelSlot(1)" disabled>取消（時段 1）</button>
@@ -368,7 +365,7 @@
 </div>
 
 <div class="slot-card">        
-    <label for="url2" id="gstring2">網址字串 2：</label>
+    <label for="url2">網址字串 2：</label>
     <input type="url" id="url2" placeholder="https://example.com">        
     <button type="button" onclick="authorizeSlot(2)">授權並等待（時段 2）</button>
     <button type="button" id="cancelBtn2" onclick="cancelSlot(2)" disabled>取消（時段 2）</button>
